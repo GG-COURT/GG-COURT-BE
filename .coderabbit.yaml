@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+tone_instructions: >-
+  한국어로 간결하게 쓴다. 근거와 위험을 먼저 말하고, 사소한 취향이나 칭찬은 쓰지 않는다.
+  확실하지 않은 내용은 추측하지 말고 생략한다.
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  assess_linked_issues: true
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 2
+
+  finishing_touches:
+    unit_tests:
+      enabled: false
+
+  path_filters:
+    - "!gradlew"
+    - "!gradlew.bat"
+    - "!gradle/wrapper/**"
+    - "!build/**"
+    - "!.gradle/**"
+
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        더 좁은 경로의 지침이 이 공통 지침보다 우선한다.
+        다음은 코멘트하지 않는다: 포맷, 네이밍 취향, import 순서, Javadoc 요구, 단순 칭찬, 근거 없는 추측, PR과 무관한 리팩터링.
+        테스트 누락, 커버리지, 테스트 추가 제안은 하지 않는다. 테스트는 별도 흐름(작성, 검증, CI)에서 다룬다.
+        에이전트 작업 절차(PROGRESS.md 갱신 등)는 지적하지 않는다.
+        같은 문제는 한 번만 짚는다.
+    - path: "src/main/java/**"
+      instructions: |
+        아래 우선순위로 실제 위험만 짚는다.
+        1. 동시성·정합성: 중복 투표(유니크 제약과 409), 카운터의 원자적 증가, DB 커밋과 Redis 반영의 불일치, 마감 직전 투표와 집계 확정의 경합, 스케줄러 중복 실행.
+        2. 보안·개인정보: 인증·인가 누락, 원본 IP·비밀번호·토큰의 저장이나 로그 노출, 투표 전 결과 노출.
+        3. 트랜잭션·DB: 트랜잭션 안의 외부 API 호출, N+1, 실제 쿼리에 필요한 인덱스.
+        4. 트레이드오프: 락, 격리 수준, 캐시, 비동기, 외부 연동 방식을 새로 넣거나 바꾸는 변경에서만 코멘트한다. 해당 변경이 없으면 억지로 만들지 않는다.
+        5. 계층분리: Controller의 비즈니스 로직, 다른 도메인의 Repository 직접 사용, Entity 반환 등 실제 규칙 위반만 짚는다. 추측에 근거한 추상화는 제안하지 않는다.
+        세부 컨벤션은 CLAUDE.md와 gg-implement 스킬을 따른다.
+
+        트레이드오프 코멘트는 PR당 최대 2개, 다음 형식으로 쓴다.
+        현재 방식의 장점과 한계 → 문제가 되는 구체적 상황 → 대안 1~2개의 장단점(정합성·성능·복잡도) → 유지 또는 변경 추천과 이유.
+        현재 방식이 적절하면 대안을 억지로 내지 않는다. 이미 정한 스택(MySQL, Java 24 등)은 새로운 결함이 없으면 다시 따지지 않는다.
+    - path: "src/main/resources/db/migration/**"
+      instructions: |
+        이미 커밋된 Flyway 파일을 수정했는지 확인한다. 스키마 변경은 새 V{n}__ 파일이어야 한다.
+        실제 쿼리에 필요한 인덱스와 유니크 제약(중복 투표 방지 등)이 빠졌는지만 짚는다.
+    - path: "src/test/**"
+      instructions: |
+        실제 비밀정보나 개인정보(키, 비밀번호, 토큰, 원본 IP, 이메일)가 노출된 경우만 짚는다.
+        그 외에는 코멘트하지 않는다.
+    - path: "**/*.md"
+      instructions: |
+        비밀정보 노출과 설계(docs/DESIGN.md, 이후 결정은 docs/PROGRESS.md 결정 로그 우선)와의 명백한 모순만 짚는다. 문장 다듬기는 제안하지 않는다.
+    - path: "docs/**"
+      instructions: |
+        비밀정보 노출과 설계(docs/DESIGN.md, 이후 결정은 docs/PROGRESS.md 결정 로그 우선)와의 명백한 모순만 짚는다. 문장 다듬기는 제안하지 않는다.
+    - path: ".claude/**"
+      instructions: |
+        비밀정보 노출과 설계와의 명백한 모순만 짚는다.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - ".claude/skills/gg-implement/SKILL.md"
