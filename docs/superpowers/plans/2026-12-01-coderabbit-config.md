@@ -41,4 +41,4 @@
   - `knowledge_base.code_guidelines`: `enabled: true`, `filePatterns: [".claude/skills/gg-implement/SKILL.md"]`
 - [x] **Step 2: 공식 v2 스키마로 검증한다.** 스키마 오류 0건, 스키마에 없는 키 0건, `tone_instructions` 250자 이하여야 한다.
 - [x] **Step 3: verifier가 설계와 대조한다.** PASS여야 한다.
-- [ ] **Step 4: `docs/PROGRESS.md`를 갱신하고 `gg-commit` 형식으로 로컬 커밋한다.**
+- [x] **Step 4: `docs/PROGRESS.md`를 갱신하고 `gg-commit` 형식으로 로컬 커밋한다.**
