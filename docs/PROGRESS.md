@@ -1,7 +1,7 @@
 # PROGRESS — 세션 인수인계 문서
 
 > **새 세션은 이 문서부터 읽는다.** 작업이 끝날 때마다 메인 에이전트가 갱신한다.
-> 마지막 갱신: 2026-12-01 · ERDCloud용 ERD 초안 작성
+> 마지막 갱신: 2026-12-01 · GitHub 이슈·PR 템플릿
 
 ## 1. 현재 상태 요약
 - T-001 환경 설정 완료 (verifier PASS). 빈 Spring Boot 4.2.0 프로젝트가 MySQL·Redis와 함께 뜨고 테스트 8개가 통과한다.
@@ -12,6 +12,7 @@
 - **테스트는 사용자가 지시할 때만 실행한다** (CLAUDE.md "테스트 실행 규칙", gg-test 0절). 에이전트는 `./gradlew build -x test`까지만 돌린다.
 - Java 24로 전환했다(toolchain·CI·문서). `build -x test`만 확인, 테스트는 Java 24에서 아직 미실행.
 - ERD 초안: `docs/erd/gg-court-erdcloud.sql` (테이블 11개, FK 20개, 브랜치 `docs/erd-draft`). ERDCloud 가져오기용이며 Flyway 마이그레이션이 아니다. UK는 컬럼 COMMENT에만 표시했고 인덱스는 없다.
+- GitHub 이슈·PR 템플릿은 브랜치 `chore/github-templates`에서 develop으로 PR. 커밋 메시지 컨벤션과 CI 워크플로는 변경하지 않음.
 - 사용자 확인 필요: Java 24 전환 후 테스트 실행 여부, ERD에서 DESIGN.md 6장과 달라진 점(6절 "ERD" 항목).
 
 ## 2. 진행 중 작업
@@ -58,6 +59,7 @@
 | 2026-11-25 | 테스트는 자동 실행하지 않는다. 사용자가 지시할 때만 실행하고, 그 전에는 권장 명령만 안내 |
 | 2026-11-25 | 작업은 GitHub 이슈 단위. 브랜치 `{type}/{이슈번호}-{설명}`, 커밋 subject 끝 `(#이슈번호)`, develop 대상 PR, 머지는 사용자·팀원만 |
 | 2026-11-25 | 커밋 메시지는 프론트(GG-COURT-FE)와 같은 gitmoji 형식 `<gitmoji> <type>: <subject>`. `.githooks/commit-msg`가 강제(Gradle compileJava 시 hooksPath 자동 설정), Claude는 커밋 전 `gg-commit` 스킬을 읽는다 |
+| 2026-12-01 | GitHub 이슈·PR 템플릿은 프론트 `.github` 구성을 따른다. 관련 영역·코드 블록·버그 환경만 백엔드(API, Flyway, Java, profile)에 맞게 바꿈. 커밋 메시지 규칙은 유지 |
 | 2026-11-25 | Java 21 → **Java 24 (Temurin 24.0.2)**. Spring Boot 4.2.0 유지(Java 24 지원). 비LTS·업데이트 종료 버전임을 알리고 사용자가 선택 |
 
 ### 기본값 적용 (사용자 확인 필요)
@@ -97,6 +99,7 @@
 - Java 24는 비LTS이고 2025-09 이후 보안 업데이트가 없다(24.0.2가 마지막). AWS 운영 배포 전에 Java 25 LTS로 올릴지 다시 검토한다.
 
 ## 8. 세션 로그 (최신이 위)
+- **2026-12-01 · GitHub 템플릿**: 로컬 develop의 ERD 계획 메모는 버리고 `origin/develop`에서 `chore/github-templates` 생성 / FE `.github`의 PR·이슈 템플릿 3종을 백엔드용으로 추가. 커밋 훅·gg-commit·CI는 수정하지 않음 / develop 대상 PR, 머지는 사용자.
 - **2026-12-01 · ERD 초안**: DESIGN.md 기능 명세·API와 6장 모델을 대조해 `docs/erd/gg-court-erdcloud.sql` 작성 / 임시 MySQL 8.4.11에서 DDL 실행 성공(테이블 11, FK 20), ERDCloud 가져오기는 미확인 / 다음은 ERD 확정 후 DESIGN.md 6장 반영, 그 뒤 작업은 사용자가 고르는 이슈(다음 후보 T-002) / 사용자에게: 6장과 달라진 점과 포지션 태그 처리 확인 요청.
 - **2026-11-25 · 원격 연결**: feat/T-001을 develop에 --no-ff 머지(099c882, 초기 세팅이라 사용자 지시로 직접 머지) / origin 연결, main push 완료, develop은 PAT `workflow` 스코프 없음으로 거부 / CLAUDE.md에 이슈 기반 흐름 반영(브랜치 docs/git-workflow) / 사용자에게: 토큰 권한, gh CLI 설치.
 - **2026-11-25 · 커밋 컨벤션**: FE 저장소의 commitlint-config-gitmoji 규칙을 확인해 백엔드에 perl 기반 commit-msg 훅, Gradle 자동 설치 태스크, gg-commit 스킬, CLAUDE.md 규칙 추가 / 훅 샘플 16건 확인 / 이전 커밋 5개도 사용자 요청으로 gitmoji 형식으로 메시지를 다시 씀(filter-branch, 내용 변경 없음, push 전이라 영향 없음).
