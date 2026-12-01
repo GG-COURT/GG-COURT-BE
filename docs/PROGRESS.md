@@ -1,7 +1,7 @@
 # PROGRESS — 세션 인수인계 문서
 
 > **새 세션은 이 문서부터 읽는다.** 작업이 끝날 때마다 메인 에이전트가 갱신한다.
-> 마지막 갱신: 2026-11-25 · 원격 연결, 이슈 기반 작업 흐름 도입
+> 마지막 갱신: 2026-12-01 · ERDCloud용 ERD 초안 작성
 
 ## 1. 현재 상태 요약
 - T-001 환경 설정 완료 (verifier PASS). 빈 Spring Boot 4.2.0 프로젝트가 MySQL·Redis와 함께 뜨고 테스트 8개가 통과한다.
@@ -11,7 +11,8 @@
 - 다음 작업은 사용자가 고르는 이슈. 백로그(5절) T-002 공통 기반이 다음 후보.
 - **테스트는 사용자가 지시할 때만 실행한다** (CLAUDE.md "테스트 실행 규칙", gg-test 0절). 에이전트는 `./gradlew build -x test`까지만 돌린다.
 - Java 24로 전환했다(toolchain·CI·문서). `build -x test`만 확인, 테스트는 Java 24에서 아직 미실행.
-- 사용자 확인 필요: Java 24 전환 후 테스트 실행 여부.
+- ERD 초안: `docs/erd/gg-court-erdcloud.sql` (테이블 11개, FK 20개, 브랜치 `docs/erd-draft`). ERDCloud 가져오기용이며 Flyway 마이그레이션이 아니다. UK는 컬럼 COMMENT에만 표시했고 인덱스는 없다.
+- 사용자 확인 필요: Java 24 전환 후 테스트 실행 여부, ERD에서 DESIGN.md 6장과 달라진 점(6절 "ERD" 항목).
 
 ## 2. 진행 중 작업
 없음
@@ -73,6 +74,11 @@
 | Java toolchain (2026-11-25) | settings.gradle에 foojay-resolver 1.0.0 (로컬에 JDK 24가 없는 환경에서 자동 다운로드). 이 Mac은 SDKMAN의 Temurin 24.0.2 사용 |
 | 로컬 포트 (2026-11-25) | `.env.example` 기본값은 MYSQL_PORT=3306 유지. 이 Mac은 Oracle 설치본 MySQL 8.4.11(LaunchDaemon `com.oracle.oss.mysql.mysqld`)이 3306을 쓰므로 사용자가 `.env`를 MYSQL_PORT=3307로 변경. 앱은 8080 그대로 |
 | docker compose 연동 (2026-11-25) | local은 `lifecycle-management: start-only`(앱 종료 시 컨테이너 유지), test는 compose 비활성(Testcontainers 사용) |
+| ERD: 추가 (2026-12-01) | DESIGN.md 6장에 없지만 기능에 필요해 추가: `notification_settings` 테이블, `users.terms_agreed_at`, `riot_verifications.tier_updated_at`, `verdicts.report_count`, `reports.detail`, `sanctions.reason`·`revoked_at`, `notifications.sanction_id`, 공통 시간 컬럼(`votes`는 `created_at`만) |
+| ERD: 변경 (2026-12-01) | `verdicts.is_daily` → `daily_date`(DATE, UK)로 하루 1건 보장. `notifications`의 판결·댓글 ID에 FK 추가. `users.nickname`은 최초 설정 전 NULL, `comments.side_id`는 미투표 관리자만 NULL. IP 관련 값은 유동만 저장. 신고 대상 `CASE` → `VERDICT` |
+| ERD: 중복 신고 (2026-12-01) | 대상별로 고닉은 `reporter_id`, 유동은 `reporter_ip_hash` UK. 같은 IP를 쓰는 유동은 합쳐서 1회만 신고 가능 |
+| ERD: 포지션·언랭크 (2026-12-01) | 포지션 태그는 별도 컬럼 없이 `verdict_sides.position`으로 필터. 언랭크는 `tier`·`tier_band` NULL(구간 집계 제외) |
+| ERD: 아이콘 인증 대기 (2026-12-01) | 확인 전 Riot ID·지정 아이콘은 Redis(TTL)에 두고, 인증 완료 후에만 `riot_verifications`에 저장 |
 
 ### 미정
 - 일정, AWS 구성과 예산
@@ -91,6 +97,7 @@
 - Java 24는 비LTS이고 2025-09 이후 보안 업데이트가 없다(24.0.2가 마지막). AWS 운영 배포 전에 Java 25 LTS로 올릴지 다시 검토한다.
 
 ## 8. 세션 로그 (최신이 위)
+- **2026-12-01 · ERD 초안**: DESIGN.md 기능 명세·API와 6장 모델을 대조해 `docs/erd/gg-court-erdcloud.sql` 작성 / 임시 MySQL 8.4.11에서 DDL 실행 성공(테이블 11, FK 20), ERDCloud 가져오기는 미확인 / 다음은 ERD 확정 후 DESIGN.md 6장 반영, 그 뒤 작업은 사용자가 고르는 이슈(다음 후보 T-002) / 사용자에게: 6장과 달라진 점과 포지션 태그 처리 확인 요청.
 - **2026-11-25 · 원격 연결**: feat/T-001을 develop에 --no-ff 머지(099c882, 초기 세팅이라 사용자 지시로 직접 머지) / origin 연결, main push 완료, develop은 PAT `workflow` 스코프 없음으로 거부 / CLAUDE.md에 이슈 기반 흐름 반영(브랜치 docs/git-workflow) / 사용자에게: 토큰 권한, gh CLI 설치.
 - **2026-11-25 · 커밋 컨벤션**: FE 저장소의 commitlint-config-gitmoji 규칙을 확인해 백엔드에 perl 기반 commit-msg 훅, Gradle 자동 설치 태스크, gg-commit 스킬, CLAUDE.md 규칙 추가 / 훅 샘플 16건 확인 / 이전 커밋 5개도 사용자 요청으로 gitmoji 형식으로 메시지를 다시 씀(filter-branch, 내용 변경 없음, push 전이라 영향 없음).
 - **2026-11-25 · 로컬 포트**: 3306 점유 원인은 Mac에 직접 설치된 MySQL 8.4.11 → 사용자가 `.env` MYSQL_PORT=3307로 변경 / compose 재기동, local 프로필 기동 확인(health UP, swagger 200, JDBC 127.0.0.1:3307) / 앱은 종료, compose 컨테이너는 실행 중.
