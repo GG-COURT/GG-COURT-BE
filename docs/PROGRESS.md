@@ -11,9 +11,9 @@
 - **테스트는 사용자가 지시할 때만 실행한다** (CLAUDE.md "테스트 실행 규칙", gg-test 0절). 에이전트는 `./gradlew build -x test`까지만 돌린다.
 - Java 24로 전환했다(toolchain·CI·문서). `build -x test`만 확인, 테스트는 Java 24에서 아직 미실행.
 - ERD 초안: `docs/erd/gg-court-erdcloud.sql` (테이블 11개, FK 20개, 브랜치 `docs/erd-draft`). ERDCloud 가져오기용이며 Flyway 마이그레이션이 아니다. UK는 컬럼 COMMENT에만 표시했고 인덱스는 없다.
-- CodeRabbit 설정은 로컬 브랜치 `chore/coderabbit-config`에 커밋됨(push·PR 전). v2 스키마 검증과 verifier PASS. 실제 리뷰 동작은 첫 PR에서 확인해야 한다.
+- CodeRabbit 설정은 브랜치 `chore/coderabbit-config`에서 develop으로 PR(머지는 사용자·팀원). v2 스키마 검증과 verifier PASS. 실제 리뷰 동작은 첫 PR에서 확인해야 한다.
 - GitHub 이슈·PR 템플릿은 PR #5로 develop에 머지됨. 커밋 메시지 컨벤션과 CI 워크플로는 변경하지 않음.
-- 사용자 확인 필요: CodeRabbit 브랜치 push·PR, CI `build` 필수 체크 지정 여부, Java 24 전환 후 테스트 실행 여부, ERD에서 DESIGN.md 6장과 달라진 점(6절 "ERD" 항목).
+- 사용자 확인 필요: CodeRabbit PR 리뷰·머지와 GitHub 앱 설치 여부, CI `build` 필수 체크 지정 여부, Java 24 전환 후 테스트 실행 여부, ERD에서 DESIGN.md 6장과 달라진 점(6절 "ERD" 항목).
 
 ## 2. 진행 중 작업
 없음
@@ -101,7 +101,7 @@
 - Java 24는 비LTS이고 2025-09 이후 보안 업데이트가 없다(24.0.2가 마지막). AWS 운영 배포 전에 Java 25 LTS로 올릴지 다시 검토한다.
 
 ## 8. 세션 로그 (최신이 위)
-- **2026-12-01 · CodeRabbit 설정**: 이슈 없이 `chore/coderabbit-config` 브랜치에서 설계·계획·`.coderabbit.yaml` 작성(6cba300) / v2 스키마 오류 0건, verifier PASS. 코드가 없어 tester·Gradle 빌드·테스트는 생략 / 다음은 사용자 확인 후 push·develop 대상 PR, 실제 리뷰를 보고 지침 조정 / 사용자에게: push·PR 여부, CI `build` 필수 체크 추천.
+- **2026-12-01 · CodeRabbit 설정**: 이슈 없이 `chore/coderabbit-config` 브랜치에서 설계·계획·`.coderabbit.yaml` 작성(6cba300) / v2 스키마 오류 0건, verifier PASS. 코드가 없어 tester·Gradle 빌드·테스트는 생략 / 사용자 확인 후 develop 대상 PR 진행, 다음은 실제 리뷰를 보고 지침 조정 / 사용자에게: CodeRabbit GitHub 앱 설치 확인, CI `build` 필수 체크 추천.
 - **2026-12-01 · GitHub 템플릿**: 로컬 develop의 ERD 계획 메모는 버리고 `origin/develop`에서 `chore/github-templates` 생성 / FE `.github`의 PR·이슈 템플릿 3종을 백엔드용으로 추가. 커밋 훅·gg-commit·CI는 수정하지 않음 / develop 대상 PR, 머지는 사용자.
 - **2026-12-01 · ERD 초안**: DESIGN.md 기능 명세·API와 6장 모델을 대조해 `docs/erd/gg-court-erdcloud.sql` 작성 / 임시 MySQL 8.4.11에서 DDL 실행 성공(테이블 11, FK 20), ERDCloud 가져오기는 미확인 / 다음은 ERD 확정 후 DESIGN.md 6장 반영, 그 뒤 작업은 사용자가 고르는 이슈(다음 후보 T-002) / 사용자에게: 6장과 달라진 점과 포지션 태그 처리 확인 요청.
 - **2026-11-25 · 원격 연결**: feat/T-001을 develop에 --no-ff 머지(099c882, 초기 세팅이라 사용자 지시로 직접 머지) / origin 연결, main push 완료, develop은 PAT `workflow` 스코프 없음으로 거부 / CLAUDE.md에 이슈 기반 흐름 반영(브랜치 docs/git-workflow) / 사용자에게: 토큰 권한, gh CLI 설치.
